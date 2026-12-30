@@ -16,12 +16,14 @@ async function main() {
   // and any config error should reach the catch below.
   const { handlerGetUsers, handlerLogin, handlerRegister, handlerReset } =
     await import("./commands/users");
+  const { handlerFetchFeed } = await import("./commands/rss");
 
   const commandsRegistry: CommandsRegistry = {};
   registerCommand(commandsRegistry, "login", handlerLogin);
   registerCommand(commandsRegistry, "register", handlerRegister);
   registerCommand(commandsRegistry, "reset", handlerReset);
   registerCommand(commandsRegistry, "users", handlerGetUsers);
+  registerCommand(commandsRegistry, "agg", handlerFetchFeed);
 
   await runCommand(commandsRegistry, cmdName, ...cmdArgs);
 }
