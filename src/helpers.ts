@@ -9,8 +9,16 @@ export function printFeed(feed: Feed, user: User): void {
   console.log(`* User:    ${user.name}`);
 }
 
-export function assertNoArgs(cmdName: string, args: string[]): void {
-  if (args.length > 0) {
-    throw new Error(`Too many arguments. Usage: ${cmdName}`);
+// Returns the trimmed args, or throws unless there is exactly one per name.
+export function parseArgs(
+  cmdName: string,
+  args: string[],
+  names: string[],
+): string[] {
+  const values = args.map((arg) => arg.trim());
+  if (values.length !== names.length || values.includes("")) {
+    const usage = [cmdName, ...names.map((name) => `<${name}>`)].join(" ");
+    throw new Error(`Wrong arguments. Usage: ${usage}`);
   }
+  return values;
 }

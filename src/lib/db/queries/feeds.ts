@@ -18,6 +18,11 @@ export async function createFeed({
   return result;
 }
 
+export async function getFeedByUrl(url: string): Promise<Feed | undefined> {
+  const [result] = await db.select().from(feeds).where(eq(feeds.url, url));
+  return result;
+}
+
 export async function getFeeds(): Promise<
   { name: string; url: string; userName: string }[]
 > {

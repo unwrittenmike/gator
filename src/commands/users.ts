@@ -1,5 +1,5 @@
-import { readConfig, setUser } from "../config";
-import { assertNoArgs } from "../helpers";
+import { getCurrentUser, setUser } from "../config";
+import { parseArgs } from "../helpers";
 import {
   createUser,
   deleteUsers,
@@ -7,65 +7,53 @@ import {
   getUsers,
 } from "../lib/db/queries/users";
 
-function parseUsername(cmdName: string, args: string[]): string {
-  const username = args[0]?.trim();
-  if (!username) {
-    throw new Error(`A username is required. Usage: ${cmdName} <username>`);
-  }
-  if (args.length > 1) {
-    throw new Error(`Too many arguments. Usage: ${cmdName} <username>`);
-  }
-  return username;
-}
-
 export async function handlerLogin(
   cmdName: string,
   ...args: string[]
 ): Promise<void> {
-  const username = parseUsername(cmdName, args);
+  const [username] = parseArgs(cmdName, args, ["username"]);
   if (!(await getUser(username))) {
     throw new Error(`User ${username} does not exist`);
   }
   setUser(username);
-  console.log(`User: ${username} has been set.`);
+  console.log(`User ${username} logged in`);
 }
 
 export async function handlerRegister(
   cmdName: string,
   ...args: string[]
 ): Promise<void> {
-  const username = parseUsername(cmdName, args);
+  const [username] = parseArgs(cmdName, args, ["username"]);
   if (await getUser(username)) {
     throw new Error(`User ${username} already exists`);
   }
   const user = await createUser(username);
   setUser(user.name);
-  console.log(`User: ${user.name} has been created.`, user);
+  console.log(`User ${user.name} created`);
 }
 
 export async function handlerReset(
   cmdName: string,
   ...args: string[]
 ): Promise<void> {
-  assertNoArgs(cmdName, args);
+  parseArgs(cmdName, args, []);
   await deleteUsers();
-  console.log("All users have been deleted.");
+  console.log("All users deleted");
 }
 
 export async function handlerUsers(
   cmdName: string,
   ...args: string[]
 ): Promise<void> {
-  assertNoArgs(cmdName, args);
-  const config = readConfig();
+  parseArgs(cmdName, args, []);
+  const currentUser = getCurrentUser();
   const users = await getUsers();
   if (users.length === 0) {
-    console.log("No users found.");
+    console.log("No users found");
     return;
   }
   for (const user of users) {
-    console.log(
-      `* ${user.name} ${user.name === config.currentUserName ? "(current)" : ""}`,
-    );
+    const suffix = user.name === currentUser ? " (current)" : "";
+    console.log(`* ${user.name}${suffix}`);
   }
 }

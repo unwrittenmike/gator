@@ -18,8 +18,12 @@ const ConfigSchema = z
 
 export type Config = z.infer<typeof ConfigSchema>;
 
+function getConfigPath(): string {
+  return path.join(os.homedir(), FILE_NAME);
+}
+
 function writeConfig(config: Config): void {
-  const configPath = path.join(os.homedir(), FILE_NAME);
+  const configPath = getConfigPath();
   const raw = {
     db_url: config.dbUrl,
     current_user_name: config.currentUserName,
@@ -39,12 +43,11 @@ export function setUser(userName: string): void {
 }
 
 export function getCurrentUser(): string | undefined {
-  const { currentUserName } = readConfig();
-  return currentUserName;
+  return readConfig().currentUserName;
 }
 
 export function readConfig(): Config {
-  const configPath = path.join(os.homedir(), FILE_NAME);
+  const configPath = getConfigPath();
 
   let fileContents: string;
   try {
