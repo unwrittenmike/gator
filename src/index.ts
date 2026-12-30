@@ -1,24 +1,38 @@
 import {
-  CommandsRegistry,
-  handlerLogin,
+  type CommandsRegistry,
   registerCommand,
   runCommand,
-} from "./commands";
-function main() {
-  const args = process.argv;
-  const [command, ...commandArgs] = args.slice(2);
+} from "./commands/commands";
+
+async function main() {
+  const [cmdName, ...cmdArgs] = process.argv.slice(2);
+  if (!cmdName) {
+    throw new Error(
+      "Not enough arguments were provided. Usage: <command> [args...]",
+    );
+  }
+
+  // Imported here because loading the database module reads the config file,
+  // and any config error should reach the catch below.
+  const { handlerLogin, handlerRegister } = await import("./commands/users");
+
   const commandsRegistry: CommandsRegistry = {};
   registerCommand(commandsRegistry, "login", handlerLogin);
+  registerCommand(commandsRegistry, "register", handlerRegister);
 
-  if (!command) {
-    throw new Error("Not enough arguments were provided. Usage: <command> [args]");
-  }
-  runCommand(commandsRegistry, command, ...commandArgs);
+  await runCommand(commandsRegistry, cmdName, ...cmdArgs);
 }
 
 try {
-  main();
+  await main();
+  process.exit(0);
 } catch (err) {
   console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
-  process.exitCode = 1;
+  if (err instanceof Error && err.cause) {
+    // Node reports a refused connection as an AggregateError with no message.
+    const causes =
+      err.cause instanceof AggregateError ? err.cause.errors : [err.cause];
+    console.error(`Cause: ${causes.join("; ")}`);
+  }
+  process.exit(1);
 }
