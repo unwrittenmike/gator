@@ -38,6 +38,11 @@ export function setUser(userName: string) {
   writeConfig({ ...config, currentUserName: userName });
 }
 
+export function getCurrentUser() {
+  const { currentUserName } = readConfig();
+  return currentUserName;
+}
+
 export function readConfig(): Config {
   const configPath = path.join(os.homedir(), FILE_NAME);
 

@@ -8,6 +8,13 @@
       "when": 1798558080552,
       "tag": "0000_yellow_zodiak",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798626394207,
+      "tag": "0001_wealthy_rawhide_kid",
+      "breakpoints": true
     }
   ]
 }
