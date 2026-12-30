@@ -14,11 +14,14 @@ async function main() {
 
   // Imported here because loading the database module reads the config file,
   // and any config error should reach the catch below.
-  const { handlerLogin, handlerRegister } = await import("./commands/users");
+  const { handlerGetUsers, handlerLogin, handlerRegister, handlerReset } =
+    await import("./commands/users");
 
   const commandsRegistry: CommandsRegistry = {};
   registerCommand(commandsRegistry, "login", handlerLogin);
   registerCommand(commandsRegistry, "register", handlerRegister);
+  registerCommand(commandsRegistry, "reset", handlerReset);
+  registerCommand(commandsRegistry, "users", handlerGetUsers);
 
   await runCommand(commandsRegistry, cmdName, ...cmdArgs);
 }

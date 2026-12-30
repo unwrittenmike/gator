@@ -1,5 +1,10 @@
-import { setUser } from "../config";
-import { createUser, getUser } from "../lib/db/queries/users";
+import { readConfig, setUser } from "../config";
+import {
+  createUser,
+  getUser,
+  getUsers,
+  resetUsers,
+} from "../lib/db/queries/users";
 
 function parseUsername(cmdName: string, args: string[]): string {
   const username = args[0]?.trim();
@@ -10,6 +15,12 @@ function parseUsername(cmdName: string, args: string[]): string {
     throw new Error(`Too many arguments. Usage: ${cmdName} <username>`);
   }
   return username;
+}
+
+function assertNoArgs(cmdName: string, args: string[]): void {
+  if (args.length > 0) {
+    throw new Error(`Too many arguments. Usage: ${cmdName}`);
+  }
 }
 
 export async function handlerLogin(
@@ -35,4 +46,31 @@ export async function handlerRegister(
   const user = await createUser(username);
   setUser(user.name);
   console.log(`User: ${user.name} has been created.`, user);
+}
+
+export async function handlerReset(
+  cmdName: string,
+  ...args: string[]
+): Promise<void> {
+  assertNoArgs(cmdName, args);
+  await resetUsers();
+  console.log("All users have been deleted.");
+}
+
+export async function handlerGetUsers(
+  cmdName: string,
+  ...args: string[]
+): Promise<void> {
+  assertNoArgs(cmdName, args);
+  const config = readConfig();
+  const users = await getUsers();
+  if (users.length === 0) {
+    console.log("No users found.");
+    return;
+  }
+  for (const user of users) {
+    console.log(
+      `* ${user.name} ${user.name === config.currentUserName ? "(current)" : ""}`,
+    );
+  }
 }
