@@ -2,9 +2,9 @@ import { readConfig, setUser } from "../config";
 import { assertNoArgs } from "../helpers";
 import {
   createUser,
+  deleteUsers,
   getUser,
   getUsers,
-  resetUsers,
 } from "../lib/db/queries/users";
 
 function parseUsername(cmdName: string, args: string[]): string {
@@ -48,11 +48,11 @@ export async function handlerReset(
   ...args: string[]
 ): Promise<void> {
   assertNoArgs(cmdName, args);
-  await resetUsers();
+  await deleteUsers();
   console.log("All users have been deleted.");
 }
 
-export async function handlerGetUsers(
+export async function handlerUsers(
   cmdName: string,
   ...args: string[]
 ): Promise<void> {

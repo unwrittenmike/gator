@@ -33,12 +33,12 @@ function writeConfig(config: Config): void {
   }
 }
 
-export function setUser(userName: string) {
+export function setUser(userName: string): void {
   const config = readConfig();
   writeConfig({ ...config, currentUserName: userName });
 }
 
-export function getCurrentUser() {
+export function getCurrentUser(): string | undefined {
   const { currentUserName } = readConfig();
   return currentUserName;
 }

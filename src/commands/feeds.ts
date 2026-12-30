@@ -4,7 +4,7 @@ import { createFeed, getFeeds } from "../lib/db/queries/feeds";
 import { getUser } from "../lib/db/queries/users";
 import { fetchFeed, parseFeed } from "../lib/feed/feed";
 
-export async function handlerFetchFeed() {
+export async function handlerAgg(): Promise<void> {
   const feed = await fetchFeed("https://www.wagslane.dev/index.xml");
   const rss = parseFeed(feed);
   console.log(JSON.stringify(rss));
@@ -38,7 +38,7 @@ export async function handlerAddFeed(
   printFeed(feed, user);
 }
 
-export async function handlerGetFeeds(
+export async function handlerFeeds(
   cmdName: string,
   ...args: string[]
 ): Promise<void> {

@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "..";
-import { feeds, users } from "../schema";
+import { type Feed, feeds, users } from "../schema";
 
 export async function createFeed({
   name,
@@ -10,7 +10,7 @@ export async function createFeed({
   name: string;
   url: string;
   userId: string;
-}) {
+}): Promise<Feed> {
   const [result] = await db
     .insert(feeds)
     .values({ name, url, userId })
@@ -18,7 +18,9 @@ export async function createFeed({
   return result;
 }
 
-export async function getFeeds() {
+export async function getFeeds(): Promise<
+  { name: string; url: string; userName: string }[]
+> {
   return await db
     .select({ name: feeds.name, url: feeds.url, userName: users.name })
     .from(feeds)

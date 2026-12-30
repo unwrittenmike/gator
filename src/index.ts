@@ -4,7 +4,7 @@ import {
   runCommand,
 } from "./commands/commands";
 
-async function main() {
+async function main(): Promise<void> {
   const [cmdName, ...cmdArgs] = process.argv.slice(2);
   if (!cmdName) {
     throw new Error(
@@ -14,19 +14,19 @@ async function main() {
 
   // Imported here because loading the database module reads the config file,
   // and any config error should reach the catch below.
-  const { handlerGetUsers, handlerLogin, handlerRegister, handlerReset } =
+  const { handlerLogin, handlerRegister, handlerReset, handlerUsers } =
     await import("./commands/users");
-  const { handlerAddFeed, handlerFetchFeed, handlerGetFeeds } =
-    await import("./commands/rss");
+  const { handlerAddFeed, handlerAgg, handlerFeeds } =
+    await import("./commands/feeds");
 
   const commandsRegistry: CommandsRegistry = {};
   registerCommand(commandsRegistry, "login", handlerLogin);
   registerCommand(commandsRegistry, "register", handlerRegister);
   registerCommand(commandsRegistry, "reset", handlerReset);
-  registerCommand(commandsRegistry, "users", handlerGetUsers);
-  registerCommand(commandsRegistry, "agg", handlerFetchFeed);
+  registerCommand(commandsRegistry, "users", handlerUsers);
+  registerCommand(commandsRegistry, "agg", handlerAgg);
   registerCommand(commandsRegistry, "addfeed", handlerAddFeed);
-  registerCommand(commandsRegistry, "feeds", handlerGetFeeds);
+  registerCommand(commandsRegistry, "feeds", handlerFeeds);
 
   await runCommand(commandsRegistry, cmdName, ...cmdArgs);
 }

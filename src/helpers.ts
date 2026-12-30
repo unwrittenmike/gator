@@ -1,7 +1,4 @@
-import type { feeds, users } from "./lib/db/schema";
-
-export type User = typeof users.$inferSelect;
-export type Feed = typeof feeds.$inferSelect;
+import type { Feed, User } from "./lib/db/schema";
 
 export function printFeed(feed: Feed, user: User): void {
   console.log(`* ID:      ${feed.id}`);

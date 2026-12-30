@@ -1,24 +1,31 @@
 import { XMLParser } from "fast-xml-parser";
 import * as z from "zod";
 
-const FeedItemSchema = z.object({
+const RSSItemSchema = z.object({
   title: z.string().optional(),
   link: z.string().optional(),
   description: z.string().optional(),
   pubDate: z.string().optional(),
 });
 
-const FeedSchema = z.object({
-  channel: z.object({
-    title: z.string().min(1),
-    link: z.string().min(1),
-    description: z.string().min(1),
-    item: z.array(FeedItemSchema).default([]),
-  }),
-});
+const RSSFeedSchema = z
+  .object({
+    channel: z.object({
+      title: z.string().min(1),
+      link: z.string().min(1),
+      description: z.string().min(1),
+      item: z.array(RSSItemSchema).default([]),
+    }),
+  })
+  .transform(({ channel }) => ({
+    title: channel.title,
+    link: channel.link,
+    description: channel.description,
+    items: channel.item,
+  }));
 
-export type FeedItem = z.infer<typeof FeedItemSchema>;
-export type Feed = z.infer<typeof FeedSchema>;
+export type RSSItem = z.infer<typeof RSSItemSchema>;
+export type RSSFeed = z.infer<typeof RSSFeedSchema>;
 
 const parser = new XMLParser({
   processEntities: false,
@@ -40,20 +47,17 @@ export async function fetchFeed(feedURL: string): Promise<string> {
   return response.text();
 }
 
-export function parseFeed(xmlString: string) {
+export function parseFeed(xmlString: string): RSSFeed {
   const { rss } = parser.parse(xmlString);
   if (!rss) {
     throw new Error("Not an RSS feed: no <rss> element found");
   }
 
-  const result = FeedSchema.safeParse(rss);
+  const result = RSSFeedSchema.safeParse(rss);
   if (!result.success) {
     throw new Error(`Invalid RSS feed:\n${z.prettifyError(result.error)}`, {
       cause: result.error,
     });
   }
-  const {
-    channel: { title, link, description, item },
-  } = result.data;
-  return { title, link, description, items: item };
+  return result.data;
 }
