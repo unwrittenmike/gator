@@ -1,6 +1,6 @@
 import { getCurrentUser } from "../config";
-import { printFeed } from "../helpers";
-import { createFeed } from "../lib/db/queries/feeds";
+import { assertNoArgs, printFeed } from "../helpers";
+import { createFeed, getFeeds } from "../lib/db/queries/feeds";
 import { getUser } from "../lib/db/queries/users";
 import { fetchFeed, parseFeed } from "../lib/feed/feed";
 
@@ -36,4 +36,21 @@ export async function handlerAddFeed(
   const feed = await createFeed({ name, url, userId: user.id });
   console.log("Feed added:");
   printFeed(feed, user);
+}
+
+export async function handlerGetFeeds(
+  cmdName: string,
+  ...args: string[]
+): Promise<void> {
+  assertNoArgs(cmdName, args);
+  const feeds = await getFeeds();
+  if (feeds.length === 0) {
+    console.log("No feeds found.");
+    return;
+  }
+  for (const feed of feeds) {
+    console.log(`* Name: ${feed.name}`);
+    console.log(`  URL:  ${feed.url}`);
+    console.log(`  User: ${feed.userName}`);
+  }
 }

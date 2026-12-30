@@ -1,4 +1,5 @@
 import { readConfig, setUser } from "../config";
+import { assertNoArgs } from "../helpers";
 import {
   createUser,
   getUser,
@@ -15,12 +16,6 @@ function parseUsername(cmdName: string, args: string[]): string {
     throw new Error(`Too many arguments. Usage: ${cmdName} <username>`);
   }
   return username;
-}
-
-function assertNoArgs(cmdName: string, args: string[]): void {
-  if (args.length > 0) {
-    throw new Error(`Too many arguments. Usage: ${cmdName}`);
-  }
 }
 
 export async function handlerLogin(

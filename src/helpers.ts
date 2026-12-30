@@ -11,3 +11,9 @@ export function printFeed(feed: Feed, user: User): void {
   console.log(`* URL:     ${feed.url}`);
   console.log(`* User:    ${user.name}`);
 }
+
+export function assertNoArgs(cmdName: string, args: string[]): void {
+  if (args.length > 0) {
+    throw new Error(`Too many arguments. Usage: ${cmdName}`);
+  }
+}
