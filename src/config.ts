@@ -9,7 +9,7 @@ const FILE_NAME = ".gatorconfig.json";
 const ConfigSchema = z
   .object({
     db_url: z.string(),
-    current_user_name: z.string().optional(),
+    current_user_name: z.string(),
   })
   .transform((raw) => ({
     dbUrl: raw.db_url,

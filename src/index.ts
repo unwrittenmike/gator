@@ -1,5 +1,6 @@
 import {
   type CommandsRegistry,
+  middlewareLoggedIn,
   registerCommand,
   runCommand,
 } from "./commands/commands";
@@ -12,12 +13,12 @@ async function main(): Promise<void> {
     );
   }
 
-  // Imported here because loading the database module reads the config file,
-  // and any config error should reach the catch below.
   const { handlerLogin, handlerRegister, handlerReset, handlerUsers } =
     await import("./commands/users");
   const { handlerAddFeed, handlerAgg, handlerFeeds } =
     await import("./commands/feeds");
+  const { handlerFollow, handlerFollowing, handlerUnfollow } =
+    await import("./commands/feedFollows");
 
   const commandsRegistry: CommandsRegistry = {};
   registerCommand(commandsRegistry, "login", handlerLogin);
@@ -25,8 +26,27 @@ async function main(): Promise<void> {
   registerCommand(commandsRegistry, "reset", handlerReset);
   registerCommand(commandsRegistry, "users", handlerUsers);
   registerCommand(commandsRegistry, "agg", handlerAgg);
-  registerCommand(commandsRegistry, "addfeed", handlerAddFeed);
+  registerCommand(
+    commandsRegistry,
+    "addfeed",
+    middlewareLoggedIn(handlerAddFeed),
+  );
   registerCommand(commandsRegistry, "feeds", handlerFeeds);
+  registerCommand(
+    commandsRegistry,
+    "follow",
+    middlewareLoggedIn(handlerFollow),
+  );
+  registerCommand(
+    commandsRegistry,
+    "following",
+    middlewareLoggedIn(handlerFollowing),
+  );
+  registerCommand(
+    commandsRegistry,
+    "unfollow",
+    middlewareLoggedIn(handlerUnfollow),
+  );
 
   await runCommand(commandsRegistry, cmdName, ...cmdArgs);
 }

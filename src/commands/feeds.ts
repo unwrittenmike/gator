@@ -1,7 +1,7 @@
-import { getCurrentUser } from "../config";
+import { User } from "src/lib/db/schema";
 import { parseArgs, printFeed } from "../helpers";
+import { createFeedFollow } from "../lib/db/queries/feedFollows";
 import { createFeed, getFeedByUrl, getFeeds } from "../lib/db/queries/feeds";
-import { getUser } from "../lib/db/queries/users";
 import { fetchFeed, parseFeed } from "../lib/feed/feed";
 
 export async function handlerAgg(
@@ -16,6 +16,7 @@ export async function handlerAgg(
 
 export async function handlerAddFeed(
   cmdName: string,
+  user: User,
   ...args: string[]
 ): Promise<void> {
   const [name, url] = parseArgs(cmdName, args, ["name", "url"]);
@@ -23,21 +24,12 @@ export async function handlerAddFeed(
     throw new Error(`Invalid feed URL: ${url}`);
   }
 
-  const currentUser = getCurrentUser();
-  if (!currentUser) {
-    throw new Error("No user is logged in. Run login or register first.");
-  }
-  const user = await getUser(currentUser);
-  if (!user) {
-    throw new Error(`User ${currentUser} does not exist`);
-  }
-
-  if (await getFeedByUrl(url)) {
-    throw new Error(`Feed ${url} already exists`);
-  }
   const feed = await createFeed({ name, url, userId: user.id });
   console.log(`Feed ${feed.name} added`);
   printFeed(feed, user);
+
+  const follow = await createFeedFollow({ userId: user.id, feedId: feed.id });
+  console.log(`${follow.userName} is now following ${follow.feedName}`);
 }
 
 export async function handlerFeeds(

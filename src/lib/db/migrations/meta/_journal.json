@@ -15,6 +15,13 @@
       "when": 1798626394207,
       "tag": "0001_wealthy_rawhide_kid",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798708493663,
+      "tag": "0002_mixed_micromax",
+      "breakpoints": true
     }
   ]
 }
