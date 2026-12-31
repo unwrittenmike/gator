@@ -53,7 +53,7 @@ export async function handlerUnfollow(
     throw new Error(`Feed ${url} does not exist`);
   }
 
-  const deleted = await deleteFeedFollow({ userId: user.id, feedUrl: url });
+  const deleted = await deleteFeedFollow({ userId: user.id, feedId: feed.id });
   if (!deleted) {
     throw new Error(`${user.name} is not following ${feed.name}`);
   }

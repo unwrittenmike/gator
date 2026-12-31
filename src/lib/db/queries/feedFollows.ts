@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, inArray } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
 import { db } from "..";
 import { type FeedFollow, feedFollows, feeds, users } from "../schema";
 
@@ -45,23 +45,17 @@ export async function getFeedFollowsForUser(
     .orderBy(feedFollows.createdAt);
 }
 
-// Returns the deleted record, or undefined if the user wasn't following the feed.
 export async function deleteFeedFollow({
   userId,
-  feedUrl,
+  feedId,
 }: {
   userId: string;
-  feedUrl: string;
+  feedId: string;
 }): Promise<FeedFollow | undefined> {
-  const feedIds = db
-    .select({ id: feeds.id })
-    .from(feeds)
-    .where(eq(feeds.url, feedUrl));
   const [result] = await db
     .delete(feedFollows)
-    .where(
-      and(eq(feedFollows.userId, userId), inArray(feedFollows.feedId, feedIds)),
-    )
+    .where(and(eq(feedFollows.feedId, feedId), eq(feedFollows.userId, userId)))
     .returning();
+
   return result;
 }

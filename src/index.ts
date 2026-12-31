@@ -4,6 +4,18 @@ import {
   registerCommand,
   runCommand,
 } from "./commands/commands";
+import {
+  handlerFollow,
+  handlerFollowing,
+  handlerUnfollow,
+} from "./commands/feedFollows";
+import { handlerAddFeed, handlerAgg, handlerFeeds } from "./commands/feeds";
+import {
+  handlerLogin,
+  handlerRegister,
+  handlerReset,
+  handlerUsers,
+} from "./commands/users";
 
 async function main(): Promise<void> {
   const [cmdName, ...cmdArgs] = process.argv.slice(2);
@@ -12,13 +24,6 @@ async function main(): Promise<void> {
       "Not enough arguments were provided. Usage: <command> [args...]",
     );
   }
-
-  const { handlerLogin, handlerRegister, handlerReset, handlerUsers } =
-    await import("./commands/users");
-  const { handlerAddFeed, handlerAgg, handlerFeeds } =
-    await import("./commands/feeds");
-  const { handlerFollow, handlerFollowing, handlerUnfollow } =
-    await import("./commands/feedFollows");
 
   const commandsRegistry: CommandsRegistry = {};
   registerCommand(commandsRegistry, "login", handlerLogin);
