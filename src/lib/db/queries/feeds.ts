@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "..";
 import { type Feed, feeds, users } from "../schema";
 
@@ -31,4 +31,24 @@ export async function getFeeds(): Promise<
     .from(feeds)
     .innerJoin(users, eq(feeds.userId, users.id))
     .orderBy(feeds.createdAt);
+}
+
+export async function markFeedFetched(id: string): Promise<{ id: string }> {
+  const [result] = await db
+    .update(feeds)
+    .set({ updatedAt: sql`NOW()`, lastFetchedAt: sql`NOW()` })
+    .where(eq(feeds.id, id))
+    .returning({
+      id: feeds.id,
+    });
+  return result;
+}
+
+export async function getNextFeedToFetch(): Promise<Feed | undefined> {
+  const [result] = await db
+    .select()
+    .from(feeds)
+    .orderBy(sql`${feeds.lastFetchedAt} ASC NULLS FIRST`)
+    .limit(1);
+  return result;
 }

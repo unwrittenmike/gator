@@ -10,6 +10,7 @@ import {
   handlerUnfollow,
 } from "./commands/feedFollows";
 import { handlerAddFeed, handlerAgg, handlerFeeds } from "./commands/feeds";
+import { handlerBrowse } from "./commands/posts";
 import {
   handlerLogin,
   handlerRegister,
@@ -51,6 +52,11 @@ async function main(): Promise<void> {
     commandsRegistry,
     "unfollow",
     middlewareLoggedIn(handlerUnfollow),
+  );
+  registerCommand(
+    commandsRegistry,
+    "browse",
+    middlewareLoggedIn(handlerBrowse),
   );
 
   await runCommand(commandsRegistry, cmdName, ...cmdArgs);

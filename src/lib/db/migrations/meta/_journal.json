@@ -22,6 +22,27 @@
       "when": 1798708493663,
       "tag": "0002_mixed_micromax",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798800163829,
+      "tag": "0003_late_stone_men",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798800209056,
+      "tag": "0004_strange_ultimatum",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798835008581,
+      "tag": "0005_flawless_sunfire",
+      "breakpoints": true
     }
   ]
 }
